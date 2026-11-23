@@ -13,7 +13,7 @@ def ping(hostname, delay, quantity):
       loop += 1
       time.sleep(delay)
       if loop > quantity: return f"заданная остановка ({loop-1})"
-      result = subprocess.run(
+      result = subprocess.run( # кроссплатформенный вариант
                 ["ping", "-n", "1", hostname],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,)
