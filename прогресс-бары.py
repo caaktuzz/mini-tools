@@ -93,63 +93,53 @@ def loading9() : # прогресс-бар шкалы загрузки 0-100% Н
   print("\ncompleted")
 
 
-def chek_time_now() : # Актуальное время вплоть до сантисекунд 
+def check_time_now() : # Актуальное время вплоть до сантисекунд 
   while True: 
     time_now = str(datetime.datetime.now())[11:-4]
     print(f"\r{time_now}", end="", flush=True), time.sleep(0.01)
 
 
-def calc_datetime(get_datetime) : # калькулятор дат и времени \ ЗАКОНЧИТЬ
-  time_now = str(datetime.datetime.now())[:-7]
-  date_0 = time_now[:-9].split("-")
-  time_0 = time_now[11:].split(":")
-  date_1 = get_datetime[:-9].split("-")
-  time_1 = get_datetime[11:].split(":")
-  for j in range(len(date_0)): date_0[j] = int(date_0[j])
-  for j in range(len(date_1)): date_1[j] = int(date_1[j])
-  for j in range(len(time_0)): time_0[j] = int(time_0[j])
-  for j in range(len(time_1)): time_1[j] = int(time_1[j])
-  time_resolut = f"{date_1[0]-date_0[0]}-{date_1[1]-date_0[1]}-{-date_1[2]-date_0[2]} {time_1[0]-time_0[0]}:{time_1[1]-time_0[1]}:{time_1[2]-time_0[2]}"
-  print(time_resolut)
-get_datetime = "2026-09-15 00:00:00"
-#calc_datetime(get_datetime)
 
-
-def timer_minutes_seconds():
-  import os, time
+def timer_minutes_seconds(minutes, seconds):
+  from os import name; import time
 
   if os.name == "nt": os.system("color") # активация ansi
-
+  #os.system('cls' if name == "nt" else 'clear')
+  
+  loop = 0
   while True:
     try:
-      minutes = int(input("minutes: "))
-      seconds = int(input("seconds: "))
-
+      loop += 1
+  
       if seconds >= 60: 
-        minutes += seconds / 60
-        seconds = 1
-      print(minutes, seconds)
-      exit()
+        minutes += seconds // 60
+        seconds = seconds % 60
 
-      loop = minutes * 60 + seconds
-      color = ""
-
-      os.system('cls')
-      for i in range(loop):
-
-        minutes1 = minutes - (seconds) / 60
-
-        if minutes < 1 and seconds > 30: color = "\033[34m"
-        if minutes < 1 and seconds < 30: color = "\033[31m"
-
-        time.sleep(1)
-
-        print(f"\r {color} {minutes1} {loop - i}", end="", flush=True)
+      if loop >= 60 or seconds <= 0:
+        minutes -= 1
+        loop = 0
+        if minutes < 1: seconds = 59
         
-      print("\n time is up"); time.sleep(5)
-      continue
+      else: seconds -= 1
 
-    except ValueError: print("э цифры нормально вводи да"); time.sleep(1)
+      color = ""
+      if minutes > 1 : color = "\033[32m"
+      if minutes < 1 : color = "\033[31m"
+
+      
+
+      print(f"\r {color} {minutes} : {seconds}   {loop} \033[0m", end="", flush=True)
+
+      if minutes <= 0 and seconds <= 0:
+              print('\n',minutes, seconds)
+              print("\n time is up"); time.sleep(1)
+              break
+      
+      time.sleep(1)
+
+    except ValueError: print("э цифры нормально вводи да"); break
+
+timer_minutes_seconds(1, 4)
 
 
 def countdown(): # отсчёт 10-0
