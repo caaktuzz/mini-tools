@@ -12,7 +12,7 @@ else: clearOutput = "clear"
 i = "."
 j = " "
 
-GENERAL_FIELD = ((0, 14), (0, 20))
+GENERAL_FIELD = ((0, 15), (0, 12))
 general_color = "\033[0m"
 
 SNAKE_FIELD = ((1, 10), (1, 10))
@@ -84,7 +84,8 @@ def matrix_setup():  # Установка матричных линий
         a[SNAKE_FIELD[0][0]-1][pixel] = r[0]
         a[SNAKE_FIELD[0][1]+1][pixel] = r[1]
 
-      a[lineA][SNAKE_FIELD[1][1]+1] = r[3]  # перегородка поля змейки
+      for lineY in range(SNAKE_FIELD[0][0]-1, SNAKE_FIELD[0][1]+1):
+        a[lineY][SNAKE_FIELD[1][1]+1] = r[3]  # перегородка поля змейки
 
 
       # уголки рамки
@@ -95,11 +96,12 @@ def matrix_setup():  # Установка матричных линий
 
       if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
         a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][6]
-        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][7]
+        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
+      else: a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][5]
 
       if GENERAL_FIELD[1][1] - SNAKE_FIELD[1][1] > 2:
         a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][4]
-        a[-1][SNAKE_FIELD[1][1]+1] = r[4][5]
+        
 
 
 def setup_matrix():
@@ -289,7 +291,7 @@ def main():
 
     flags = [False, False, False]
 
-    speed = 0.1
+    speed = 0.3
 
     system(clearOutput)
     while True:
