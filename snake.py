@@ -12,7 +12,7 @@ else: clearOutput = "clear"
 i = "."
 j = " "
 
-GENERAL_FIELD = ((0, 15), (0, 12))
+GENERAL_FIELD = ((0, 15), (0, 15))
 general_color = "\033[0m"
 
 SNAKE_FIELD = ((1, 10), (1, 10))
@@ -94,13 +94,18 @@ def matrix_setup():  # Установка матричных линий
       a[-1][0] = r[4][2]
       a[-1][-1] = r[4][3]
 
+      a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
+
       if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
         a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][6]
-        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
-      else: a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][5]
+        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][7]
 
       if GENERAL_FIELD[1][1] - SNAKE_FIELD[1][1] > 2:
         a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][4]
+        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][5]
+
+        if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
+           a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
         
 
 
