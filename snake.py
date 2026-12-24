@@ -11,11 +11,12 @@ else: clearOutput = "clear"
 
 i = "."
 j = " "
+s = " "
 
-GENERAL_FIELD = ((0, 15), (0, 15))
+GENERAL_FIELD = ((0, 15), (0, 30))
 general_color = "\033[0m"
 
-SNAKE_FIELD = ((1, 10), (1, 10))
+SNAKE_FIELD = ((5, 13), (20, 28))
 
 body = "*"
 head = "0"
@@ -55,6 +56,11 @@ a = [] # Установка координат поля на основе габ
 for y in range(GENERAL_FIELD[0][1]): 
    a.append([i for x in range(GENERAL_FIELD[1][1])])
 
+# Заполнение поля змейки
+for y in range(SNAKE_FIELD[0][0]-1, SNAKE_FIELD[0][1]+1): 
+   for x in range(SNAKE_FIELD[1][0]-1, SNAKE_FIELD[1][1]+1):
+      a[y][x] = s
+
 line = ['','','','','','','','','','','','']
 
 
@@ -80,32 +86,53 @@ def matrix_setup():  # Установка матричных линий
         a[0][pixel] = r[0]
         a[-1][pixel] = r[1]
 
-      for pixel in range(SNAKE_FIELD[1][0]-1, SNAKE_FIELD[1][1]+1):  # верхняя и нижняя рамки поля змейки
-        a[SNAKE_FIELD[0][0]-1][pixel] = r[0]
-        a[SNAKE_FIELD[0][1]+1][pixel] = r[1]
-
-      for lineY in range(SNAKE_FIELD[0][0]-1, SNAKE_FIELD[0][1]+1):
-        a[lineY][SNAKE_FIELD[1][1]+1] = r[3]  # перегородка поля змейки
-
-
-      # уголки рамки
+      # Уголки рамки общего поля
       a[0][0] = r[4][0]
       a[0][-1] = r[4][1]
       a[-1][0] = r[4][2]
       a[-1][-1] = r[4][3]
 
+
+      """ Окно Змейки """
+
+      for pixel in range(SNAKE_FIELD[1][0]-1, SNAKE_FIELD[1][1]+1):  # верхняя и нижняя рамки поля змейки
+        a[SNAKE_FIELD[0][0]-1][pixel] = r[0]
+        a[SNAKE_FIELD[0][1]+1][pixel] = r[1]
+
+      for lineY in range(SNAKE_FIELD[0][0]-1, SNAKE_FIELD[0][1]+1): # боковушки поля змейки
+        a[lineY][SNAKE_FIELD[1][1]+1] = r[3]  
+        a[lineY][SNAKE_FIELD[1][0]-1] = r[2]
+
+      # Уголки рамки поля змейки
+      a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][0]-1] = r[4][0]
+      a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][1]
+      a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][2]
       a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
 
+      """
       if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
         a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][6]
         a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][7]
 
       if GENERAL_FIELD[1][1] - SNAKE_FIELD[1][1] > 2:
         a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][4]
-        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][5]
-
+           
+          
         if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
            a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
+
+        if SNAKE_FIELD[0][0] - GENERAL_FIELD[0][0] > 1:
+           a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][1]
+
+           a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][2]
+           
+           if SNAKE_FIELD[1][0] - GENERAL_FIELD[1][0] < 1:
+              a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][0]-1] = r[4][6]
+              a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][7]
+      """
+
+              
+           
         
 
 
@@ -250,7 +277,7 @@ def snake_brain():
  
   a[c_y][c_x] = head  # прорисовка координат башки
   
-  a[ long_info[0][1] ][ long_info[0][2] ] = i  # удаление пикселей со былых координат хвоста
+  a[ long_info[0][1] ][ long_info[0][2] ] = s  # удаление пикселей со былых координат хвоста
   
  
   
