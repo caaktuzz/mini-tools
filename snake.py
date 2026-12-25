@@ -5,18 +5,21 @@ from random import choice as random_choice
 
 from keyboard import is_pressed as keyboard_is_pressed
 
-
 if name == 'nt': clearOutput = "cls"
 else: clearOutput = "clear"
+
 
 i = "."
 j = " "
 s = " "
 
-GENERAL_FIELD = ((0, 15), (0, 30))
-general_color = "\033[0m"
+#                y1 y2     x1 x2   ramka c    filling c   title c  position
+GENERAL_FIELD = ((0, 15), (0, 30), "\033[0m", "\033[0m", "\033[0m", 0)
 
-SNAKE_FIELD = ((5, 13), (20, 28))
+SNAKE_FIELD = ((5, 9), (10, 22), "\033[32m", "\033[0m", "\033[33m", 1)
+SNAKES_INFO = ((5, 9), (23, 26), "\033[31m", "\033[0m", "\033[0m", 2)
+
+
 
 body = "*"
 head = "0"
@@ -45,7 +48,9 @@ long_info = []
 
 timeStamp = [0, 0, 0, 0]
 
-hist = [[i,i,i,i,i,i,i,i,i,i]]
+windowsFlags = [False, False, False, False]
+
+hist = []
 
 
 r = ['─','─','│','│', ['┌', '┐', '└', '┘','┬','┴','├','┤','┼']]
@@ -56,10 +61,8 @@ a = [] # Установка координат поля на основе габ
 for y in range(GENERAL_FIELD[0][1]): 
    a.append([i for x in range(GENERAL_FIELD[1][1])])
 
-# Заполнение поля змейки
-for y in range(SNAKE_FIELD[0][0]-1, SNAKE_FIELD[0][1]+1): 
-   for x in range(SNAKE_FIELD[1][0]-1, SNAKE_FIELD[1][1]+1):
-      a[y][x] = s
+
+
 
 line = ['','','','','','','','','','','','']
 
@@ -71,13 +74,23 @@ def matrix_setup():  # Установка матричных линий
     while len(lines) < len(a):
         lines.append("")
 
+    def ramkaMaker(FAILD:tuple):
+      if lineA != FAILD[0][0] and lineA != FAILD[0][1]-1:
+          space = f"{l[pixel]}" 
+      else: 
+          if pixel != FAILD[1][1]-1:
+              space = f"{r[0]}"
+          else: space = f"{l[pixel]}"
+      return space 
     
-    lines = ['' for _ln in range(len(lines))]
+    lines = ["" for _ln in range(len(lines))]
     for lineA in range(len(a)):
       for pixel in range(len(a[lineA])):
 
-        lines[lineA] += f"{a[lineA][pixel]}{l[pixel]}" 
+        lines[lineA] += f"{a[lineA][pixel]}{ramkaMaker(GENERAL_FIELD)}"  # отрисовка пикселей на линиях 
 
+
+      """ Общее Поле """
 
       a[lineA][0] = r[2]  # левая рамка общего поля
       a[lineA][-1] = r[3]  # правая рамка общего поля
@@ -94,46 +107,72 @@ def matrix_setup():  # Установка матричных линий
 
 
       """ Окно Змейки """
+      def window(FIELD, title="None"):
 
-      for pixel in range(SNAKE_FIELD[1][0]-1, SNAKE_FIELD[1][1]+1):  # верхняя и нижняя рамки поля змейки
-        a[SNAKE_FIELD[0][0]-1][pixel] = r[0]
-        a[SNAKE_FIELD[0][1]+1][pixel] = r[1]
+        if windowsFlags[FIELD[5]] == False: # производится только один раз
+          windowsFlags[FIELD[5]] = True
+          # Заполнение поля 
+          for y in range(FIELD[0][0]-1, FIELD[0][1]+1): 
+            for x in range(FIELD[1][0]-1, FIELD[1][1]+1):
+              a[y][x] = s
 
-      for lineY in range(SNAKE_FIELD[0][0]-1, SNAKE_FIELD[0][1]+1): # боковушки поля змейки
-        a[lineY][SNAKE_FIELD[1][1]+1] = r[3]  
-        a[lineY][SNAKE_FIELD[1][0]-1] = r[2]
+        if title != "None":
+           rr = []
+           for index in range(len(title)):
+             rr.append(f"{FIELD[4]}{title[index]}{GENERAL_FIELD[4]}")
+             
+           {r[1] * FIELD[1][0]}
+           {r[1] * 2 * ((FIELD[1][1]+1 - FIELD[1][0]-1) - len(rr))}
+           #rr = f"{r[1] * FIELD[1][0]}{FIELD[4]}{rr}{GENERAL_FIELD[4]}{r[1] * 2 * ((FIELD[1][1]+1 - FIELD[1][0]-1) - len(rr))}"
+           print(rr)
+        else: rr = r[0]
 
-      # Уголки рамки поля змейки
-      a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][0]-1] = r[4][0]
-      a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][1]
-      a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][2]
-      a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
+        for pixel in range(FIELD[1][0]-1, FIELD[1][1]+1):  # верхняя и нижняя рамки поля 
+          if title != "None": a[FIELD[0][0]-1][pixel] = f"{FIELD[2]}{rr[pixel]}{GENERAL_FIELD[2]}"
+          else: 
+             a[FIELD[0][0]-1][pixel] = f"{FIELD[2]}{r[0]}{GENERAL_FIELD[2]}" 
+          a[FIELD[0][1]+1][pixel] = f"{FIELD[2]}{r[1]}{GENERAL_FIELD[2]}" 
+
+        for lineY in range(FIELD[0][0]-1, FIELD[0][1]+1): # боковушки поля
+          a[lineY][FIELD[1][0]-1] = f"{FIELD[2]}{r[2]}{GENERAL_FIELD[2]}"  
+          a[lineY][FIELD[1][1]+1] = f"{FIELD[2]}{r[3]}{GENERAL_FIELD[2]}"  
+
+        # Уголки рамки поля
+        a[FIELD[0][0]-1][FIELD[1][0]-1] = r[4][0]
+        a[FIELD[0][0]-1][FIELD[1][1]+1] = r[4][1]
+        a[FIELD[0][1]+1][FIELD[1][0]-1] = r[4][2]
+        a[FIELD[0][1]+1][FIELD[1][1]+1] = r[4][3]
+        
+
+      
+      window(SNAKES_INFO)
+      window(((2, 3), (1, 10), "\033[0m", "\033[0m", "\033[0m", 3), title="tool")
+      window(SNAKE_FIELD, title="snake") 
+
 
       """
-      if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
-        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][6]
-        a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][7]
+        if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
+          a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][6]
+          a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][7]
 
-      if GENERAL_FIELD[1][1] - SNAKE_FIELD[1][1] > 2:
-        a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][4]
+        if GENERAL_FIELD[1][1] - SNAKE_FIELD[1][1] > 2:
+          a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][4]
            
           
-        if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
-           a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
+          if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
+             a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][1]+1] = r[4][3]
+  
+          if SNAKE_FIELD[0][0] - GENERAL_FIELD[0][0] > 1:
+             a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][1]
 
-        if SNAKE_FIELD[0][0] - GENERAL_FIELD[0][0] > 1:
-           a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][1]+1] = r[4][1]
-
-           a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][2]
+             a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][2]
            
-           if SNAKE_FIELD[1][0] - GENERAL_FIELD[1][0] < 1:
-              a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][0]-1] = r[4][6]
-              a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][7]
-      """
+             if SNAKE_FIELD[1][0] - GENERAL_FIELD[1][0] < 1:
+               a[SNAKE_FIELD[0][0]-1][SNAKE_FIELD[1][0]-1] = r[4][6]
+               a[SNAKE_FIELD[0][1]+1][SNAKE_FIELD[1][0]-1] = r[4][7]
+        """
 
-              
-           
-        
+
 
 
 def setup_matrix():
@@ -153,7 +192,7 @@ def setup_matrix():
 def output_chart():
     try:
       global score, c_x,c_y, crd_history,letter,long,long_info, hist, apple_crd, pauseFlag, timeStamp
-     
+
       matrix_setup()
       #print(len(lines[0]))
 
@@ -162,7 +201,7 @@ def output_chart():
       lines[2] = f"{lines[2]}| {time.time()-timeStamp[0]:.4f} {time.time()-timeStamp[1]:.4f}"
       lines[3] = f"{lines[3]}| Snake's long: {long}"
       lines[4] = f"{lines[4]}| LongInfo: {long_info[-3:]}"
-      lines[5] = f"{lines[5]}| Hist: {hist}"
+      lines[5] = f"{lines[5]}| Hist: {hist[0:1]}"
       lines[6] = f"{lines[6]}| AppleCRD: {apple_crd} PauseFlag: {pauseFlag}"
       lines[7] = f"{lines[7]}| CRDHistory: {crd_history[-3:]}"
 
@@ -174,40 +213,47 @@ def output_chart():
     except KeyboardInterrupt: return 1
 
 
-def output_msg(msg:str, y,x, histIndex:int, mode:bool):
+def output_msg(msg:str, FIELD:tuple, y,x, histIndex:int, mode:bool):
   global hist
 
   while True:
     if mode == True: # set msg
-      if len(msg) <= SNAKE_FIELD[1][1]:
-        if x+len(msg) <= SNAKE_FIELD[0][1]:
+
+      while len(hist) <= FIELD[0][1]-FIELD[0][0]:
+         hist.append([j for _ in range(FIELD[1][0]-1, FIELD[1][1]+1)])
+         
+
+      if len(msg) <= FIELD[0][1]:
+
+        if x+len(msg) <= FIELD[1][1]:
+
           if len(hist) > histIndex:
+
             for symbol in range(len(msg)):
                 hist[histIndex][symbol] = a[y][symbol]
+
             for symbol in range(len(msg)):
                 a[y][x+symbol] = msg[symbol]
-          else: 
-            hist.append([i,i,i,i,i,i,i,i,i,i])
-            continue
+
         else: print('превышена длина сдвига')
       else: print('превышена длина сообщения')
     
     else: # unset msg
       for symbol in range(len(msg)):
           #print(x+symbol)
-          a[y][x+symbol] = hist[histIndex][symbol]
-
+          a[y][x+symbol] = hist[histIndex][x+symbol]
+    
     break
 
-"""
-output_msg("pause", 3,2, 0, True)
+
+output_msg("pause", SNAKE_FIELD, 5,4, 0, True)
 output_chart()
 
-time.sleep(2)
+time.sleep(1)
 
-output_msg("pause", 3,2, 0, False)
+output_msg("pause", SNAKE_FIELD, 5,4, 0, False)
 output_chart()
-"""
+
 
 def keyboard_tracking():
     global letter, pauseFlag
@@ -223,15 +269,14 @@ def keyboard_tracking():
          timeStamp[1] = time.time()
 
          if pauseFlag == True:
-            output_msg("pause", 3,2, 0, True)
+            output_msg("pause", SNAKE_FIELD, 3,2, 0, True)
             pauseFlag = False
          else: 
-            output_msg("pause", 3,2, 0, False)
+            output_msg("pause", SNAKE_FIELD, 3,2, 0, False)
             letter = crd_history[-1][0]
             pauseFlag = True
 
 
-long = 3
 
 def snake_brain():
   global score, apple,appleStatus,apple_crd,  c_x,c_y, crd_history,long_info,long,letter, timeStamp, pauseFlag, resetFlag, hist
@@ -277,14 +322,14 @@ def snake_brain():
  
   a[c_y][c_x] = head  # прорисовка координат башки
   
-  a[ long_info[0][1] ][ long_info[0][2] ] = s  # удаление пикселей со былых координат хвоста
+  a[ long_info[0][1] ][ long_info[0][2] ] = s  # удаление пикселей с былых координат хвоста
   
  
   
-  if resetFlag == True:  # если покушал себя 
-    output_msg("братан", 3,2, 0, True)
-    output_msg("себя", 4,3, 0, True)
-    output_msg("покушал", 5,2, 0, True)
+  if resetFlag == True:  # Если покушал себя 
+    output_msg("братан", SNAKE_FIELD, 3,2, 0, True)
+    output_msg("себя", SNAKE_FIELD, 4,3, 0, True)
+    output_msg("покушал", SNAKE_FIELD, 5,2, 0, True)
     return 1
   for crd in long_info[:-1]:
     if long_info[-1][1] == crd[1] and long_info[-1][2] == crd[2]: 
@@ -301,18 +346,19 @@ def snake_brain():
         for x in range(SNAKE_FIELD[1][0], SNAKE_FIELD[1][1])
         if (y, x) not in snake_cells
     ]
-    if free_cells: # Выбираем случайную свободную клетку (если место ещё есть)
+    if free_cells: # выбираем случайную свободную клетку (если место ещё есть)
         apple_crd = list(random_choice(free_cells))
         a[apple_crd[0]][apple_crd[1]] = apple
         appleStatus = False
-    else: # Все клетки заняты
+    else: # все клетки заняты
         output_msg("ПОБЕДА!", 2,2, 0, True)
 
-  if appleStatus == False and c_y == apple_crd[0] and c_x == apple_crd[1]:  # если яблоко ам ам 
+  if appleStatus == False and c_y == apple_crd[0] and c_x == apple_crd[1]: # если яблоко ам ам 
       a[apple_crd[0]][apple_crd[1]] = head
       score += 1
       long += 1
       appleStatus = True
+
 
 
 def main():
@@ -328,13 +374,12 @@ def main():
     system(clearOutput)
     while True:
       try:
-  
-        time.sleep(0.05)
+        time.sleep(0.05)  # общий такт  
         mainCycleNum += 1
 
         keyboard_tracking()
         
-        if time.time() - timeStamp[0] >= speed:
+        if time.time() - timeStamp[0] >= speed: # такт передвижения 
           timeStamp[0] = time.time()
 
           ssnake = snake_brain()
