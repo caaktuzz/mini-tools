@@ -112,26 +112,22 @@ def matrix_setup():  # Установка матричных линий
         if windowsFlags[FIELD[5]] == False: # производится только один раз
           windowsFlags[FIELD[5]] = True
           # Заполнение поля 
-          for y in range(FIELD[0][0]-1, FIELD[0][1]+1): 
+        for y in range(FIELD[0][0]-1, FIELD[0][1]+1): 
             for x in range(FIELD[1][0]-1, FIELD[1][1]+1):
               a[y][x] = s
 
+        snake_render()
+
         if title != "None":
-           rr = []
-           for index in range(len(title)):
-             rr.append(f"{FIELD[4]}{title[index]}{GENERAL_FIELD[4]}")
-             
-           {r[1] * FIELD[1][0]}
-           {r[1] * 2 * ((FIELD[1][1]+1 - FIELD[1][0]-1) - len(rr))}
-           #rr = f"{r[1] * FIELD[1][0]}{FIELD[4]}{rr}{GENERAL_FIELD[4]}{r[1] * 2 * ((FIELD[1][1]+1 - FIELD[1][0]-1) - len(rr))}"
-           print(rr)
+          rr = f"{r[0] * FIELD[1][0]}{r[0]}{title}{r[0] * 2 * ((FIELD[1][1]+1 - FIELD[1][0]-1) - len(title))}"
         else: rr = r[0]
 
         for pixel in range(FIELD[1][0]-1, FIELD[1][1]+1):  # верхняя и нижняя рамки поля 
-          if title != "None": a[FIELD[0][0]-1][pixel] = f"{FIELD[2]}{rr[pixel]}{GENERAL_FIELD[2]}"
-          else: 
+          if title != "None": a[FIELD[0][0]-1][pixel] = f"{FIELD[4]}{rr[pixel]}{GENERAL_FIELD[4]}"
+          else:  
              a[FIELD[0][0]-1][pixel] = f"{FIELD[2]}{r[0]}{GENERAL_FIELD[2]}" 
           a[FIELD[0][1]+1][pixel] = f"{FIELD[2]}{r[1]}{GENERAL_FIELD[2]}" 
+
 
         for lineY in range(FIELD[0][0]-1, FIELD[0][1]+1): # боковушки поля
           a[lineY][FIELD[1][0]-1] = f"{FIELD[2]}{r[2]}{GENERAL_FIELD[2]}"  
@@ -145,8 +141,9 @@ def matrix_setup():  # Установка матричных линий
         
 
       
-      window(SNAKES_INFO)
+      
       window(((2, 3), (1, 10), "\033[0m", "\033[0m", "\033[0m", 3), title="tool")
+      window(SNAKES_INFO)
       window(SNAKE_FIELD, title="snake") 
 
 
@@ -246,13 +243,13 @@ def output_msg(msg:str, FIELD:tuple, y,x, histIndex:int, mode:bool):
     break
 
 
-output_msg("pause", SNAKE_FIELD, 5,4, 0, True)
+"""output_msg("pause", SNAKE_FIELD, 5,4, 0, True)
 output_chart()
 
 time.sleep(1)
 
 output_msg("pause", SNAKE_FIELD, 5,4, 0, False)
-output_chart()
+output_chart()"""
 
 
 def keyboard_tracking():
@@ -276,6 +273,15 @@ def keyboard_tracking():
             letter = crd_history[-1][0]
             pauseFlag = True
 
+
+def snake_render():
+    for b in long_info:  # прорисовка координат тела
+      a[b[1]][b[2]] = body
+    a[c_y][c_x] = head  # прорисовка координат башки
+  
+    a[ long_info[0][1] ][ long_info[0][2] ] = s  # удаление пикселей с былых координат хвоста
+
+    a[apple_crd[0]][apple_crd[1]] = apple # прорисовка яблока 
 
 
 def snake_brain():
@@ -316,15 +322,9 @@ def snake_brain():
   crd_history.append([letter, c_y, c_x])
 
   long_info = crd_history[-long:]  # координаты тела змейки 
-  
-  for b in long_info:  # прорисовка координат тела
-    a[b[1]][b[2]] = body
- 
-  a[c_y][c_x] = head  # прорисовка координат башки
-  
-  a[ long_info[0][1] ][ long_info[0][2] ] = s  # удаление пикселей с былых координат хвоста
-  
- 
+
+  snake_render()
+
   
   if resetFlag == True:  # Если покушал себя 
     output_msg("братан", SNAKE_FIELD, 3,2, 0, True)
