@@ -14,10 +14,35 @@ j = " "
 s = " "
 
 #                y1 y2     x1 x2   ramka c    filling c   title c  position
-GENERAL_FIELD = ((0, 15), (0, 30), "\033[0m", "\033[0m", "\033[0m", 0)
+GENERAL_FIELD = ((0, 15), (0, 35), "\033[0m", "\033[0m", "\033[0m", 0)
 
 SNAKE_FIELD = ((5, 9), (10, 22), "\033[32m", "\033[0m", "\033[33m", 1)
 SNAKES_INFO = ((5, 9), (23, 26), "\033[31m", "\033[0m", "\033[0m", 2)
+
+NOTES_FIELD = ((8, 12), (2, 7), "\033[35m", "\033[0m", "\033[36m", 4)
+
+
+class field:
+    def __init__(
+         self, 
+         title:str="None",
+         x:tuple=[0, 0],
+         y:tuple=[0, 0],
+         colorRamka:str="\033[0m",
+         colorFilling:str="\033[0m",
+         colorHeader:str="\033[0m",
+         position:int=0
+        ):
+      self.title = title
+      self.x = x
+      self.y = y
+      self.colorRamka = colorRamka
+      self.colorFilling = colorFilling
+      self.colorHeader = colorHeader
+      self.position = position
+      
+    def render(self):
+       pass
 
 
 
@@ -48,7 +73,7 @@ long_info = []
 
 timeStamp = [0, 0, 0, 0]
 
-windowsFlags = [False, False, False, False]
+windowsFlags = [False, False, False, False, False]
 
 hist = []
 
@@ -107,14 +132,14 @@ def matrix_setup():  # Установка матричных линий
     def window(FIELD, title="None"):
 
         if windowsFlags[FIELD[5]] == False: # производится только один раз
-          windowsFlags[FIELD[5]] = True
+            windowsFlags[FIELD[5]] = True
 
         # Заполнение поля 
         for y in range(FIELD[0][0]-1, FIELD[0][1]+1): 
             for x in range(FIELD[1][0]-1, FIELD[1][1]+1):
               a[y][x] = s
 
-        snake_render()
+        snake_render()  # отрисовка содержимого окна
 
         if title != "None":
           rr = f"{r[0] * FIELD[1][0]}{r[0]}{title}{r[0] * 2 * ((FIELD[1][1]+1 - FIELD[1][0]-1) - len(title))}"
@@ -161,11 +186,10 @@ def matrix_setup():  # Установка матричных линий
 
 
     """ Вызов всех необходимых окон """
-    window(((2, 3), (1, 10), "\033[0m", "\033[0m", "\033[0m", 3), title="Tools")
+    window(((2, 4), (1, 10), "\033[0m", "\033[0m", "\033[0m", 3), title="Tools")
+    window(NOTES_FIELD, title="Notes")
     window(SNAKE_FIELD, title="snake.py") 
     window(SNAKES_INFO)
-
-
 
 
 
@@ -271,6 +295,14 @@ def keyboard_tracking():
             output_msg("pause", SNAKE_FIELD, 3,2, 0, False)
             letter = crd_history[-1][0]
             pauseFlag = True
+
+
+def notes_render():
+    for y in range(NOTES_FIELD[0][0], NOTES_FIELD[0][1]):
+      for x in range(NOTES_FIELD[1][0], NOTES_FIELD[1][1]):
+         a[y][x] = "2"
+       
+  
 
 
 def snake_render():
