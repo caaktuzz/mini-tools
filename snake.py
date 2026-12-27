@@ -14,28 +14,28 @@ j = " "
 s = " "
 
 #                y1 y2     x1 x2   ramka c    filling c   title c  position
-GENERAL_FIELD = ((0, 15), (0, 35), "\033[0m", "\033[0m", "\033[0m", 0)
+#GENERAL_FIELD = ((0, 15), (0, 35), "\033[0m", "\033[0m", "\033[0m", 0)
 
-SNAKE_FIELD = ((5, 9), (10, 22), "\033[32m", "\033[0m", "\033[33m", 1)
-SNAKES_INFO = ((5, 9), (23, 26), "\033[31m", "\033[0m", "\033[0m", 2)
+#SNAKE_FIELD = ((5, 9), (10, 22), "\033[32m", "\033[0m", "\033[33m", 1)
+#SNAKES_INFO = ((5, 9), (23, 26), "\033[31m", "\033[0m", "\033[0m", 2)
 
-NOTES_FIELD = ((8, 12), (2, 7), "\033[35m", "\033[0m", "\033[36m", 4)
+#NOTES_FIELD = ((8, 12), (2, 7), "\033[35m", "\033[0m", "\033[36m", 4)
 
 
 class field:
     def __init__(
          self, 
          title:str="None",
-         x:tuple=[0, 0],
-         y:tuple=[0, 0],
+         x:list=[0, 0],
+         y:list=[0, 0],
          colorRamka:str="\033[0m",
          colorFilling:str="\033[0m",
          colorHeader:str="\033[0m",
          position:int=0
         ):
       self.title = title
-      self.x = x
       self.y = y
+      self.x = x
       self.colorRamka = colorRamka
       self.colorFilling = colorFilling
       self.colorHeader = colorHeader
@@ -44,6 +44,11 @@ class field:
     def render(self):
        pass
 
+GENERAL_FIELD = field(y=[0, 15],x=[0, 35], colorRamka="\033[0m",colorFilling="\033[0m",colorHeader="\033[0m", position=0)
+SNAKE_FIELD = field(title="snake", y=[5, 9],x=[10, 22], colorRamka="\033[0m",colorFilling="\033[0m",colorHeader="\033[33m", position=1)
+SNAKES_INFO =  field(y=[5, 9],x=[23, 26], colorRamka="\033[31m",colorFilling="\033[0m",colorHeader="\033[31m", position=3)
+NOTES_FIELD = field(title="Notes", y=[8, 12],x=[2, 7], colorRamka="\033[32m",colorFilling="\033[0m",colorHeader="\033[33m", position=2)
+TOOLS_FIELD = field(title="Tools", y=[1, 5],x=[1, 9], colorRamka="\033[36m",colorFilling="\033[0m",colorHeader="\033[32m", position=4)
 
 
 body = "*"
@@ -62,8 +67,8 @@ action = False
 
 mainCycleNum = 0
 snakeBranCycleNum = 0
-c_y = SNAKE_FIELD[0][0]
-c_x = SNAKE_FIELD[1][0]
+c_y = SNAKE_FIELD.y[0]
+c_x = SNAKE_FIELD.x[0]
 letter = "s"
 pauseFlag = False
 resetFlag = False
@@ -80,11 +85,11 @@ hist = []
 
 r = ['─','─','│','│', ['┌', '┐', '└', '┘','┬','┴','├','┤','┼']]
                        
-l = [j for x in range(GENERAL_FIELD[1][1])]
+l = [j for x in range(GENERAL_FIELD.y[1])]
 
 a = [] # Установка координат поля на основе габаритов
-for y in range(GENERAL_FIELD[0][1]): 
-   a.append([i for x in range(GENERAL_FIELD[1][1])])
+for y in range(GENERAL_FIELD.y[1]): 
+   a.append([i for x in range(GENERAL_FIELD.x[1])])
 
 
 
@@ -101,19 +106,19 @@ def matrix_setup():  # Установка матричных линий
     while len(lines) < len(a):
         lines.append("")
 
-    def ramkaMaker(FAILD:tuple):
-      if lineA != FAILD[0][0] and lineA != FAILD[0][1]-1:
+    def ramkaMaker(FAILD):
+      if lineA != FAILD.y[0]-1 and lineA != FAILD.y[1]+1:
           space = f"{l[pixel]}" 
       else: 
-          if pixel != FAILD[1][1]-1:
+          if pixel != FAILD.x[1]+1:
               space = f"{r[0]}"
           else: space = f"{l[pixel]}"
       return space 
     
     lines = ["" for _ln in range(len(lines))]
     for lineA in range(len(a)):
-      for pixel in range(len(a[lineA])):
-          lines[lineA] += f"{a[lineA][pixel]}{ramkaMaker(GENERAL_FIELD)}"  # отрисовка пикселей на линиях 
+      for pixel in range(len(a[lineA])): #{ramkaMaker(GENERAL_FIELD)}
+          lines[lineA] += f"{a[lineA][pixel]} "  # отрисовка пикселей на линиях 
 
           """ Общее Поле """
           a[0][pixel] = r[0]  # верхняя и нижняя рамки общего поля
@@ -129,38 +134,38 @@ def matrix_setup():  # Установка матричных линий
 
 
       """ Окно Змейки """
-    def window(FIELD, title="None"):
+    def window(FIELD):
 
-        if windowsFlags[FIELD[5]] == False: # производится только один раз
-            windowsFlags[FIELD[5]] = True
+        if windowsFlags[FIELD.position] == False: # производится только один раз
+            windowsFlags[FIELD.position] = True
 
         # Заполнение поля 
-        for y in range(FIELD[0][0]-1, FIELD[0][1]+1): 
-            for x in range(FIELD[1][0]-1, FIELD[1][1]+1):
+        for y in range(FIELD.y[0]-1, FIELD.y[1]+1): 
+            for x in range(FIELD.x[0]-1, FIELD.x[1]+1):
               a[y][x] = s
 
-        snake_render()  # отрисовка содержимого окна
+        FIELD.render()  # отрисовка содержимого окна
 
-        if title != "None":
-          rr = f"{r[0] * FIELD[1][0]}{r[0]}{title}{r[0] * 2 * ((FIELD[1][1]+1 - FIELD[1][0]-1) - len(title))}"
+        if FIELD.title != "None":
+          rr = f"{r[0] * FIELD.x[0]}{r[0]}{FIELD.title}{r[0] * 2 * ((FIELD.x[1]+1 - FIELD.x[0]-1) - len(FIELD.title))}"
         else: rr = r[0]
 
-        for pixel in range(FIELD[1][0]-1, FIELD[1][1]+1):  # верхняя и нижняя рамки поля 
-          if title != "None": a[FIELD[0][0]-1][pixel] = f"{FIELD[4]}{rr[pixel]}{GENERAL_FIELD[4]}"
+        for pixel in range(FIELD.x[0]-1, FIELD.x[1]+1):  # верхняя и нижняя рамки поля 
+          if FIELD.title != "None": a[FIELD.y[0]-1][pixel] = f"{FIELD.colorHeader}{rr[pixel]}{GENERAL_FIELD.colorHeader}"
           else:  
-             a[FIELD[0][0]-1][pixel] = f"{FIELD[2]}{r[0]}{GENERAL_FIELD[2]}" 
-          a[FIELD[0][1]+1][pixel] = f"{FIELD[2]}{r[1]}{GENERAL_FIELD[2]}" 
+             a[FIELD.y[0]-1][pixel] = f"{FIELD.colorRamka}{r[0]}{GENERAL_FIELD.colorRamka}" 
+          a[FIELD.y[1]+1][pixel] = f"{FIELD.colorRamka}{r[1]}{GENERAL_FIELD.colorRamka}" 
 
 
-        for lineY in range(FIELD[0][0]-1, FIELD[0][1]+1): # боковушки поля
-          a[lineY][FIELD[1][0]-1] = f"{FIELD[2]}{r[2]}{GENERAL_FIELD[2]}"  
-          a[lineY][FIELD[1][1]+1] = f"{FIELD[2]}{r[3]}{GENERAL_FIELD[2]}"  
+        for lineY in range(FIELD.y[0]-1, FIELD.y[1]+1): # боковушки поля
+          a[lineY][FIELD.x[0]-1] = f"{FIELD.colorRamka}{r[2]}{GENERAL_FIELD.colorRamka}"  
+          a[lineY][FIELD.x[1]+1] = f"{FIELD.colorRamka}{r[3]}{GENERAL_FIELD.colorRamka}"  
 
         # Уголки рамки поля
-        a[FIELD[0][0]-1][FIELD[1][0]-1] = r[4][0]
-        a[FIELD[0][0]-1][FIELD[1][1]+1] = r[4][1]
-        a[FIELD[0][1]+1][FIELD[1][0]-1] = r[4][2]
-        a[FIELD[0][1]+1][FIELD[1][1]+1] = r[4][3]
+        a[FIELD.y[0]-1][FIELD.x[0]-1] = r[4][0]
+        a[FIELD.y[0]-1][FIELD.x[1]+1] = r[4][1]
+        a[FIELD.y[1]+1][FIELD.x[0]-1] = r[4][2]
+        a[FIELD.y[1]+1][FIELD.x[1]+1] = r[4][3]
 
         """
         if GENERAL_FIELD[0][1] - SNAKE_FIELD[0][1] > 2:
@@ -186,10 +191,13 @@ def matrix_setup():  # Установка матричных линий
 
 
     """ Вызов всех необходимых окон """
-    window(((2, 4), (1, 10), "\033[0m", "\033[0m", "\033[0m", 3), title="Tools")
-    window(NOTES_FIELD, title="Notes")
-    window(SNAKE_FIELD, title="snake.py") 
+    #window(((2, 4), (1, 10), "\033[0m", "\033[0m", "\033[0m", 3), title="Tools")
+    window(NOTES_FIELD)
+    window(TOOLS_FIELD)
+    SNAKE_FIELD.render = snake_render
+    window(SNAKE_FIELD) 
     window(SNAKES_INFO)
+    
 
 
 
@@ -228,7 +236,7 @@ def output():
       for line in range(len(lines)):
          print(lines[line], "\033[K")  # вывод линий
       #print(end="\033[K", flush=True)
-      print(f"\r\033[{GENERAL_FIELD[0][1]}F", end="", flush=True)
+      print(f"\r\033[{GENERAL_FIELD.y[1]}F", end="", flush=True)
 
     except KeyboardInterrupt: return 1
 
@@ -239,13 +247,13 @@ def output_msg(msg:str, FIELD:tuple, y,x, histIndex:int, mode:bool):
   while True:
     if mode == True: # set msg
 
-      while len(hist) <= FIELD[0][1]-FIELD[0][0]:
-         hist.append([j for _ in range(FIELD[1][0]-1, FIELD[1][1]+1)])
+      while len(hist) <= FIELD.y[1]-FIELD.y[0]:
+         hist.append([j for _ in range(FIELD.x[0]-1, FIELD.x[1]+1)])
          
 
-      if len(msg) <= FIELD[0][1]:
+      if len(msg) <= FIELD.y[1]:
 
-        if x+len(msg) <= FIELD[1][1]:
+        if x+len(msg) <= FIELD.x[1]:
 
           if len(hist) > histIndex:
 
@@ -297,10 +305,11 @@ def keyboard_tracking():
             pauseFlag = True
 
 
-def notes_render():
-    for y in range(NOTES_FIELD[0][0], NOTES_FIELD[0][1]):
-      for x in range(NOTES_FIELD[1][0], NOTES_FIELD[1][1]):
+"""def notes_render():
+    for y in range(NOTES_FIELD.y[0], NOTES_FIELD.y[1]):
+      for x in range(NOTES_FIELD.x[0], NOTES_FIELD.x[1]):
          a[y][x] = "2"
+         """
        
   
 
@@ -326,16 +335,16 @@ def snake_brain():
     global c_y, c_x
     if pressedLetter == 'w':
       c_y -= 1
-      c_y = c_y if c_y >= SNAKE_FIELD[0][0] else SNAKE_FIELD[0][1]
+      c_y = c_y if c_y >= SNAKE_FIELD.y[0] else SNAKE_FIELD.y[1]
     if pressedLetter == 's':
       c_y += 1
-      c_y = c_y if c_y <= SNAKE_FIELD[0][1] else SNAKE_FIELD[0][0]
+      c_y = c_y if c_y <= SNAKE_FIELD.y[1] else SNAKE_FIELD.y[0]
     if pressedLetter == 'a':
       c_x -= 1
-      c_x = c_x if c_x >= SNAKE_FIELD[1][0] else SNAKE_FIELD[1][1]
+      c_x = c_x if c_x >= SNAKE_FIELD.x[0] else SNAKE_FIELD.x[1]
     if pressedLetter == 'd':
       c_x += 1
-      c_x = c_x if c_x <= SNAKE_FIELD[1][1] else SNAKE_FIELD[1][0]
+      c_x = c_x if c_x <= SNAKE_FIELD.x[1] else SNAKE_FIELD.x[0]
   
   if letter == 'w': 
     if crd_history[-1][0] != 's': offset("w")
@@ -374,8 +383,8 @@ def snake_brain():
     # Поиск свободных клеток на поле
     free_cells = [
         (y, x)
-        for y in range(SNAKE_FIELD[0][0], SNAKE_FIELD[0][1])
-        for x in range(SNAKE_FIELD[1][0], SNAKE_FIELD[1][1])
+        for y in range(SNAKE_FIELD.y[0], SNAKE_FIELD.y[1])
+        for x in range(SNAKE_FIELD.x[0], SNAKE_FIELD.x[1])
         if (y, x) not in snake_cells
     ]
     if free_cells: # выбираем случайную свободную клетку (если место ещё есть)
