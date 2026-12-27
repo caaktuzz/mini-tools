@@ -82,15 +82,16 @@ def loading8() : # прогресс-бар шкалы загрузки 0-100%
     print(bar, str(num*5)+"%", end='\r', flush=True)
   print("\ncompleted")
 
-
 def loading9() : # прогресс-бар шкалы загрузки 0-100% НЕДОРАБОТАНО
-  bar = "━━━━━━━━━━━━━━━━━━━━"
+  bar = "                    "
   print(" loading")
   for num in range(len(bar)+1):
     time.sleep(0.3)
-    bar = f"\033[32m{'━'*num + bar[num:]}\033[K"
-    print('\r', bar, str(num*5)+"%", end='', flush=True)
+    bar = f"{'━'*num + bar[num:]}"
+    print(bar, str(num*5)+"%", end='\r', flush=True)
   print("\ncompleted")
+
+loading9()
 
 
 def check_time_now() : # Актуальное время вплоть до сантисекунд 
@@ -126,20 +127,17 @@ def timer_minutes_seconds(minutes, seconds):
       if minutes > 1 : color = "\033[32m"
       if minutes < 1 : color = "\033[31m"
 
-      
-
       print(f"\r {color} {minutes} : {seconds}   {loop} \033[0m", end="", flush=True)
 
       if minutes <= 0 and seconds <= 0:
-              print('\n',minutes, seconds)
-              print("\n time is up"); time.sleep(1)
-              break
+        print('\n',minutes, seconds)
+        print("\n time is up"); time.sleep(1)
+        break
       
       time.sleep(1)
 
     except ValueError: print("э цифры нормально вводи да"); break
 
-timer_minutes_seconds(1, 4)
 
 
 def countdown(): # отсчёт 10-0
@@ -155,3 +153,5 @@ def connection_bar(): # соеденение с точками
       for j in range(4):
         print(f"\r connection{'.'*j}", end="\033[K", flush=True)
         time.sleep(0.3)
+
+
