@@ -9,9 +9,9 @@ if name == 'nt': clearOutput = "cls"
 else: clearOutput = "clear"
 
 
-i = "."
-j = " "
-s = " "
+i = "." # заполнение поля главного
+j = " " # заполнение списка пробелов в матрице
+s = " " # заполнение поля змейки
 
 #                y1 y2     x1 x2   ramka c    filling c   title c  position
 #GENERAL_FIELD = ((0, 15), (0, 35), "\033[0m", "\033[0m", "\033[0m", 0)
@@ -19,20 +19,19 @@ s = " "
 #SNAKE_FIELD = ((5, 9), (10, 22), "\033[32m", "\033[0m", "\033[33m", 1)
 #SNAKES_INFO = ((5, 9), (23, 26), "\033[31m", "\033[0m", "\033[0m", 2)
 
-#NOTES_FIELD = ((8, 12), (2, 7), "\033[35m", "\033[0m", "\033[36m", 4)
 
 
 class field:
     def __init__(
          self, 
-         title:str="None",
-         x:list=[0, 0],
-         y:list=[0, 0],
-         colorRamka:str="\033[0m",
-         colorFilling:str="\033[0m",
-         colorHeader:str="\033[0m",
-         position:int=0
-        ):
+         title: str="None",
+         x: list=[0, 0],
+         y: list=[0, 0],
+         colorRamka: str="\033[0m",
+         colorFilling: str="\033[0m",
+         colorHeader: str="\033[0m",
+         position: int=0
+      ):
       self.title = title
       self.y = y
       self.x = x
@@ -44,11 +43,16 @@ class field:
     def render(self):
        pass
 
-GENERAL_FIELD = field(y=[0, 15],x=[0, 35], colorRamka="\033[0m",colorFilling="\033[0m",colorHeader="\033[0m", position=0)
+
+""" Создане окон """
+GENERAL_FIELD = field(title="general",y=[0, 15],x=[0, 35], colorRamka="\033[0m",colorFilling="\033[0m",colorHeader="\033[0m", position=0)
 SNAKE_FIELD = field(title="snake", y=[5, 9],x=[10, 22], colorRamka="\033[0m",colorFilling="\033[0m",colorHeader="\033[33m", position=1)
-SNAKES_INFO =  field(y=[5, 9],x=[23, 26], colorRamka="\033[31m",colorFilling="\033[0m",colorHeader="\033[31m", position=3)
+SNAKES_INFO = field(y=[5, 9],x=[23, 26], colorRamka="\033[31m",colorFilling="\033[0m",colorHeader="\033[31m", position=3)
 NOTES_FIELD = field(title="Notes", y=[8, 12],x=[2, 7], colorRamka="\033[32m",colorFilling="\033[0m",colorHeader="\033[33m", position=2)
 TOOLS_FIELD = field(title="Tools", y=[1, 5],x=[1, 9], colorRamka="\033[36m",colorFilling="\033[0m",colorHeader="\033[32m", position=4)
+
+
+
 
 
 body = "*"
@@ -92,9 +96,16 @@ for y in range(GENERAL_FIELD.y[1]):
    a.append([i for x in range(GENERAL_FIELD.x[1])])
 
 
-
-
-line = ['','','','','','','','','','','','']
+notes = ["купить покушать", "поиграть в гд", "писать бота"]
+def notes_render():
+  for y in range(NOTES_FIELD.y[0], NOTES_FIELD.y[1]+1):
+      #print(y < len(notes), y, len(notes))
+      for x in range(NOTES_FIELD.x[0], NOTES_FIELD.x[1]+1):
+        
+          for cc in range(len(notes)):
+            for ii in range(len(notes[cc])):
+              #print(ii, cc)
+              a[y][x] = notes[cc][ii]
 
 
 lines = []
@@ -192,8 +203,11 @@ def matrix_setup():  # Установка матричных линий
 
     """ Вызов всех необходимых окон """
     #window(((2, 4), (1, 10), "\033[0m", "\033[0m", "\033[0m", 3), title="Tools")
+    NOTES_FIELD.render = notes_render
     window(NOTES_FIELD)
+
     window(TOOLS_FIELD)
+
     SNAKE_FIELD.render = snake_render
     window(SNAKE_FIELD) 
     window(SNAKES_INFO)
@@ -202,20 +216,6 @@ def matrix_setup():  # Установка матричных линий
 
 
 
-
-def setup_matrix():
-  line[0] =  f"{r[4][0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[0]}{r[4][1]}"
-  line[1] =  f"{r[2]}{a[0][0]}{l[0]}{a[0][1]}{l[0]}{a[0][2]}{l[0]}{a[0][3]}{l[0]}{a[0][4]}{l[0]}{a[0][5]}{l[0]}{a[0][6]}{l[0]}{a[0][7]}{l[0]}{a[0][8]}{l[0]}{a[0][9]}{r[3]}"
-  line[2] =  f"{r[2]}{a[1][0]}{l[1]}{a[1][1]}{l[1]}{a[1][2]}{l[1]}{a[1][3]}{l[1]}{a[1][4]}{l[1]}{a[1][5]}{l[1]}{a[1][6]}{l[1]}{a[1][7]}{l[1]}{a[1][8]}{l[1]}{a[1][9]}{r[3]}"
-  line[3] =  f"{r[2]}{a[2][0]}{l[2]}{a[2][1]}{l[2]}{a[2][2]}{l[2]}{a[2][3]}{l[2]}{a[2][4]}{l[2]}{a[2][5]}{l[2]}{a[2][6]}{l[2]}{a[2][7]}{l[2]}{a[2][8]}{l[2]}{a[2][9]}{r[3]}"
-  line[4] =  f"{r[2]}{a[3][0]}{l[3]}{a[3][1]}{l[3]}{a[3][2]}{l[3]}{a[3][3]}{l[3]}{a[3][4]}{l[3]}{a[3][5]}{l[3]}{a[3][6]}{l[3]}{a[3][7]}{l[3]}{a[3][8]}{l[3]}{a[3][9]}{r[3]}"
-  line[5] =  f"{r[2]}{a[4][0]}{l[4]}{a[4][1]}{l[4]}{a[4][2]}{l[4]}{a[4][3]}{l[4]}{a[4][4]}{l[4]}{a[4][5]}{l[4]}{a[4][6]}{l[4]}{a[4][7]}{l[4]}{a[4][8]}{l[4]}{a[4][9]}{r[3]}" 
-  line[6] =  f"{r[2]}{a[5][0]}{l[5]}{a[5][1]}{l[5]}{a[5][2]}{l[5]}{a[5][3]}{l[5]}{a[5][4]}{l[5]}{a[5][5]}{l[5]}{a[5][6]}{l[5]}{a[5][7]}{l[5]}{a[5][8]}{l[5]}{a[5][9]}{r[3]}"
-  line[7] =  f"{r[2]}{a[6][0]}{l[6]}{a[6][1]}{l[6]}{a[6][2]}{l[6]}{a[6][3]}{l[6]}{a[6][4]}{l[6]}{a[6][5]}{l[6]}{a[6][6]}{l[6]}{a[6][7]}{l[6]}{a[6][8]}{l[6]}{a[6][9]}{r[3]}"
-  line[8] =  f"{r[2]}{a[7][0]}{l[7]}{a[7][1]}{l[7]}{a[7][2]}{l[7]}{a[7][3]}{l[7]}{a[7][4]}{l[7]}{a[7][5]}{l[7]}{a[7][6]}{l[7]}{a[7][7]}{l[7]}{a[7][8]}{l[7]}{a[7][9]}{r[3]}"
-  line[9] =  f"{r[2]}{a[8][0]}{l[8]}{a[8][1]}{l[8]}{a[8][2]}{l[8]}{a[8][3]}{l[8]}{a[8][4]}{l[8]}{a[8][5]}{l[8]}{a[8][6]}{l[8]}{a[8][7]}{l[8]}{a[8][8]}{l[8]}{a[8][9]}{r[3]}"
-  line[10] = f"{r[2]}{a[9][0]}{l[9]}{a[9][1]}{l[9]}{a[9][2]}{l[9]}{a[9][3]}{l[9]}{a[9][4]}{l[9]}{a[9][5]}{l[9]}{a[9][6]}{l[9]}{a[9][7]}{l[9]}{a[9][8]}{l[9]}{a[9][9]}{r[3]}"
-  line[11] = f"{r[4][2]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[1]}{r[4][3]}"
 
 
 def output():
